@@ -1,0 +1,29 @@
+services:
+  waypoint:
+    environment:
+      WAYPOINT_VERIFY_SANDBOX: "1"
+      WAYPOINT_SESSION_LIMIT: "1"
+      WAYPOINT_USER_PUBLIC_HOSTS: "1"
+      WAYPOINT_PUBLIC_URL: https://${WAYPOINT_DOMAIN:?Set a public DNS name}
+    mem_limit: 768m
+    memswap_limit: 1280m
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+  https:
+    image: caddy:2-alpine
+    depends_on:
+      waypoint:
+        condition: service_healthy
+    command: ["caddy", "reverse-proxy", "--from", "${WAYPOINT_DOMAIN}", "--to", "waypoint:8080"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - cert-data:/data
+      - cert-config:/config
+    restart: unless-stopped
+volumes:
+  cert-data:
+  cert-config:

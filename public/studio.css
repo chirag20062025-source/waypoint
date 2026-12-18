@@ -1,0 +1,49 @@
+#studio, #groq-setup {
+  border: 1px solid #cadbd4;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 32px);
+  background: #fafcfb;
+  color: #17332e;
+  width: min(1020px, 96vw);
+  max-height: 94dvh;
+  box-shadow: 0 18px 80px #0f393036;
+}
+#studio::backdrop, #groq-setup::backdrop {background: #0d242273}
+#studio header, #profiles, .studio-actions {display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+#studio header {justify-content:space-between; margin-bottom:20px}
+#studio small {letter-spacing:.16em; font-size:11px; font-weight:700}
+#studio h2 {font-size:28px; margin:4px 0}
+#profiles button[aria-pressed=true] {background:#18564e;color:white}
+#studio-state {margin:12px 0}
+.studio-columns {display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+.studio-columns section {background:white; border:1px solid #d5e5df; border-radius:14px; padding:18px; min-width:0}
+.studio-columns h3 {font-size:18px; margin:16px 0 10px}
+.studio-columns h3:first-child {margin-top:0}
+#studio form, #groq-form {display:grid; gap:10px; min-width:0}
+#studio input:not([type=checkbox]), #studio select, #studio textarea {width:100%;min-width:0}
+#studio p, #studio a {font-size:14px; overflow-wrap:anywhere}
+#studio label {line-height:1.5}
+#studio input[type=checkbox] {min-height:0; width:auto}
+#studio article,.destination {border-top:1px solid #dfe9e6; padding:12px 0; overflow-wrap:anywhere}
+#studio article button, .destination button {margin:4px 7px 0 0}
+#studio .studio-actions {margin:10px 0}
+#groq-setup {max-width:420px}
+#groq-form input {width:100%}
+#studio video {width:100%;max-height:320px;background:#14221e}
+#rewards-box {border:1px solid #b6d9cc;background:#f1f9f5;border-radius:12px;padding:14px;margin-bottom:16px}
+#rewards-box summary {font-weight:700;cursor:pointer;font-size:18px}
+#rewards-box select,#reward-controls {margin:6px 0 10px}
+#reward-controls {display:grid;gap:10px}
+#reward-message {color:#804510}
+#studio-launch {white-space:nowrap}
+@media(max-width:760px){
+  #studio header a {display:none}
+  #studio .studio-columns section:nth-child(2) {grid-row:1}
+  #studio input,#studio textarea,#studio select {font-size:16px;max-width:100%}
+  .studio-columns {grid-template-columns:minmax(0,1fr)}
+  #studio {padding:14px}
+  #profiles button {font-size:12px; padding:8px}
+  #studio-launch,#groq-open,#split-chat {padding:7px;font-size:12px}
+  .workspace-modes {flex-wrap:wrap}
+  #studio .studio-columns section {padding:12px}
+}

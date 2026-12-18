@@ -1,0 +1,14 @@
+.git
+.railway
+.env
+.env.*
+node_modules
+chromium-seccomp.json
+notes
+*.log
+waypoint-*/
+*.sqlite*
+*.mp4
+*.key
+*.pem
+studio-data/

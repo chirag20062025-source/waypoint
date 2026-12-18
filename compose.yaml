@@ -1,0 +1,55 @@
+services:
+  waypoint:
+    build: .
+    environment:
+      WAYPOINT_OWNER_TOKEN: ${WAYPOINT_OWNER_TOKEN:?Set an owner token}
+      WAYPOINT_PUBLIC_HOSTS: ${WAYPOINT_PUBLIC_HOSTS:-}
+      WAYPOINT_USER_PUBLIC_HOSTS: ${WAYPOINT_USER_PUBLIC_HOSTS:-0}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+      MODEL_ALLOW_KEYLESS: ${MODEL_ALLOW_KEYLESS:-0}
+      GPT_OSS_MODEL: ${GPT_OSS_MODEL:-}
+      QWEN_MODEL: ${QWEN_MODEL:-}
+      QWEN_27B_MODEL: ${QWEN_27B_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      WAYPOINT_STUDIO_DIR: /var/lib/waypoint
+      WAYPOINT_STUDIO_KEY: ${WAYPOINT_STUDIO_KEY:-}
+      WAYPOINT_PUBLIC_URL: ${WAYPOINT_PUBLIC_URL:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      WAYPOINT_LIBRARY_URL: ${WAYPOINT_LIBRARY_URL:-}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      INSTAGRAM_CLIENT_ID: ${INSTAGRAM_CLIENT_ID:-}
+      INSTAGRAM_CLIENT_SECRET: ${INSTAGRAM_CLIENT_SECRET:-}
+      INSTAGRAM_API_VERSION: ${INSTAGRAM_API_VERSION:-}
+      LIQUID_MODEL: ${LIQUID_MODEL:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      DEEPSEEK_V4_PRO_MODEL: ${DEEPSEEK_V4_PRO_MODEL:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-}
+      LLAMA_MODEL: ${LLAMA_MODEL:-}
+      GLM_MODEL: ${GLM_MODEL:-}
+      GEMMA_MODEL: ${GEMMA_MODEL:-}
+      NEMOTRON_MODEL: ${NEMOTRON_MODEL:-}
+      NEMOTRON_SUPER_MODEL: ${NEMOTRON_SUPER_MODEL:-}
+    volumes:
+      - studio-data:/var/lib/waypoint
+    ports:
+      - "127.0.0.1:8080:8080"
+    shm_size: 256mb
+    mem_limit: 1g
+    pids_limit: 256
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./chromium-seccomp.json
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+      - /home/node:size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+volumes:
+  studio-data:

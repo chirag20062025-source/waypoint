@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Waypoint is a cloud browser with web search, private tabs and AI chat.">
+  <title>Waypoint · Browser workspace</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./app.js" defer></script>
+  <script src="./qr.js" defer></script>
+  <script src="./conversation.js" defer></script>
+  <script src="./rewards.js" defer></script>
+  <script src="./studio.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#workspace-title" aria-label="Waypoint home"><span class="mark" aria-hidden="true">W</span> Waypoint</a>
+    <nav class="workspace-modes" aria-label="Waypoint"><button id="home-mode" type="button" aria-pressed="true">Home</button><button id="ai-mode" type="button" aria-pressed="false">AI chat</button></nav>
+    <a class="desktop-download" href="/waypoint-windows.zip" download>Download for Windows</a><div id="top-actions" class="top-actions"><span id="session-state" class="status" role="status" tabindex="-1">Offline</span><button id="end" class="quiet" hidden>End session</button></div>
+  </header>
+  <dialog id="groq-setup" aria-labelledby="groq-title">
+    <form id="groq-form">
+      <h2 id="groq-title">Connect GPT-OSS</h2>
+      <p>Use your Groq Free Plan API key for GPT-OSS 20B and 120B. Waypoint forwards it to Groq for this tab. Provider limits apply.</p>
+      <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Open Groq keys ↗</a>
+      <label for="groq-secret">Groq API key</label><input id="groq-secret" type="password" autocomplete="off" required>
+      <p role="status" id="groq-result"></p>
+      <div><button type="button" id="groq-close">Close</button> <button type="button" id="groq-remove" hidden>Disconnect</button> <button class="primary">Connect</button></div>
+    </form>
+  </dialog>
+  <dialog id="studio" aria-labelledby="studio-title">
+    <header><div><small>WAYPOINT</small><h2 id="studio-title">Clip studio</h2></div><a href="/Open-Clip-Studio.ps1" download>Windows Chrome launcher</a><button id="studio-close">Close</button></header>
+    <nav id="profiles" aria-label="Publishing profiles">
+      <button data-profile="sports" aria-pressed="true">Sports</button>
+      <button data-profile="motivation" aria-pressed="false">Motivation</button>
+      <button data-profile="gaming" aria-pressed="false">Streaming &amp; Gaming</button>
+    </nav>
+    <p id="studio-state" role="status"></p>
+    <div class="studio-columns">
+      <section><details id="rewards-box">
+        <summary>Content Rewards</summary>
+        <button type="button" hidden id="extension-login">Enable Chrome helper</button>
+        <p>Choose a campaign before editing. Starter footage does not automatically qualify.</p>
+        <p><a href="https://contentrewards.com/" target="_blank" rel="noopener noreferrer">Open Content Rewards ↗</a> · <a href="https://help.contentrewards.com/en/articles/16746780-connect-your-social-accounts" target="_blank" rel="noopener noreferrer">Connect accounts ↗</a></p>
+        <label for="reward-url">Content Rewards campaign link</label>
+        <input id="reward-url" type="url" maxlength="500" placeholder="https://contentrewards.com/c/campaigns/…">
+        <button type="button" id="reward-preview">Check before editing</button>
+        <p id="reward-info" role="status"></p>
+        <label for="reward-clip">Your clip</label><select id="reward-clip"></select>
+        <label for="reward-platform">Publishing platform</label><select id="reward-platform"><option>YouTube</option><option>Instagram</option></select>
+        <div id="reward-controls"></div>
+        <p id="reward-message" role="status"></p>
+        <p id="reward-total"></p>
+      </details><h3>Free starter footage</h3>
+        <p id="starter-info"></p><button type="button" id="starter">Prepare free draft</button>
+        <p id="starter-state" role="status"></p>
+        <h3>Sources</h3><div id="sources"></div>
+        <form id="batch">
+          <label for="footage">Approved MP4 files · up to 32 MiB each</label>
+          <input type="file" id="footage" multiple required accept="video/mp4,.mp4">
+          <label><input type="checkbox" id="match-discovery"> Select the top YouTube match from these originals, named by video ID</label>
+          <label for="length">Highlight duration in seconds</label>
+          <input type="number" id="length" min="1" max="60" value="30" required>
+          <label for="credit">Creator credits and source links</label>
+          <textarea id="credit" maxlength="900" rows="2"></textarea>
+          <label for="audience">YouTube audience</label>
+          <select id="audience" required><option value="">Choose audience</option><option value="general">Not made for kids</option><option value="kids">Made for kids</option></select>
+          <label><input type="checkbox" id="rights" required> I can edit and publish this footage and its audio.</label>
+          <label><input type="checkbox" id="subtitles"> Send clip audio to Groq Whisper for burned-in subtitles</label>
+          <label><input type="checkbox" id="batch-publish" disabled> Automatically queue and publish this batch to enabled accounts</label>
+          <details hidden id="local-inbox"><summary>Add an original for automatic clipping</summary>
+            <p>Choose one authorized MP4 above, select its topic, audience and credits, then confirm rights. The scheduler uses the enabled accounts for this profile.</p>
+            <label>Post title<input id="inbox-title" maxlength="95"></label>
+            <label>Permission ends (local time)<input type="datetime-local" id="inbox-expires"></label>
+            <label><input type="checkbox" id="inbox-rewards"> Submit to the campaign entered in Content Rewards above. I verified these accounts, approved the source, read the requirements and accept that non-compliant submissions may be auto-rejected. No draft preapproval is required.</label>
+            <button id="inbox-save" type="button">Approve for automation</button>
+            <p id="inbox-message" role="status"></p>
+          </details>
+          <button class="primary" id="prepare">Create drafts</button><button type="button" id="abort-batch" hidden>Stop processing</button>
+          <p id="batch-result" role="status"></p>
+        </form>
+      </section>
+      <section><h3>Approvals</h3>
+        <p id="studio-phone">Open this studio on your phone with your Waypoint key to review clips and manage accounts. Refresh to check for new drafts.</p>
+        <button id="review-queue">Review drafts</button>
+        <h3>Destinations</h3><div id="destinations"></div>
+        <p id="studio-setup"></p>
+        <h3>Publishing</h3>
+        <label for="interval">Minutes between posts</label>
+        <input type="number" id="interval" min="15" max="10080" value="480">
+        <h3>Unattended publishing</h3>
+        <p id="library-status" role="status"></p>
+        <label for="auto-length">Seconds per highlight</label>
+        <input id="auto-length" type="number" min="3" max="60" value="30">
+        <label><input type="checkbox" id="auto-captions"> Send highlight audio to Groq for subtitles</label>
+        <label><input type="checkbox" id="review-each" checked> Hold each new clip for approval</label>
+        <button id="watch-library" class="primary" disabled>Start cloud automation</button>
+        <h3>Queue controls</h3>
+        <div class="studio-actions"><button class="primary" id="start-posts">Start</button><button id="pause-posts">Pause</button><button id="stop-posts">Stop</button></div>
+        <h3>Queue &amp; history</h3><button id="refresh-studio">Refresh</button>
+        <div id="jobs"></div>
+      </section>
+    </div>
+  </dialog>
+  <main>
+    <section id="file-help" class="file-help" hidden>
+      <h1>Open Waypoint from its website</h1>
+      <p>You opened a source file. The browser session and prompt pane become available at the HTTPS address of your Waypoint deployment.</p>
+      <p>Get the address and private access key from whoever set up that deployment.</p>
+    </section>
+    <noscript><p>Enable JavaScript and open the Waypoint website to use the browser workspace.</p></noscript>
+    <div id="app-content">
+    <div class="browser-tabs" id="browser-tabs" hidden><div id="tab-list" aria-label="Browser tabs"></div><button type="button" id="new-tab" aria-label="New browser tab">+</button><button type="button" id="close-tab" aria-label="Close current tab">×</button></div>
+        <div class="bar">
+          <div class="browser-nav" aria-label="Navigation">
+            <button type="button" id="browser-back" aria-label="Go back" title="Go back" disabled>←</button>
+            <button type="button" id="browser-forward" aria-label="Go forward" title="Go forward" disabled>→</button>
+            <button type="button" id="browser-reload" aria-label="Reload page" title="Reload page" disabled>↻</button>
+            <button type="button" id="browser-home" aria-label="Open start page" title="Open start page" disabled>⌂</button>
+            <button type="button" id="bookmark-site" aria-label="Bookmark this site" title="Bookmark this site" disabled>☆</button>
+          </div>
+          <form id="address-form">
+            <label class="sr" for="address">Browser address</label><input id="address" type="text" autocomplete="off" spellcheck="false" placeholder="Search or enter a website"><button id="go" type="submit" disabled>Go</button>
+          </form>
+          <button id="tools-toggle" type="button" aria-expanded="false">Tools</button><button id="takeover" disabled>Take over</button>
+        </div>
+        <div class="intro" hidden><div><h1 id="workspace-title" tabindex="-1">Your browser workspace</h1><p>Open a private browser session or switch to AI chat.</p></div></div>
+    <nav class="jump-links" id="jump-links" aria-label="Workspace sections" hidden><a href="#conversation-panel" id="chat-jump" hidden>Chat</a><a href="#browser-panel">Browser</a><a href="#prompt-panel">Browser tools</a></nav>
+    <div class="connection" id="connection" hidden>
+      <p id="connection-message" role="status"></p><button id="reconnect" type="button">Retry connection</button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <div id="workspace-layout" class="workspace-layout">
+      <aside id="chat-history-panel" class="chat-history-panel" aria-label="Conversation history" hidden>
+        <h2>History</h2>
+        <button id="new-chat" type="button">New chat</button>
+        <div id="chat-list"></div>
+        <button id="pin-chat" type="button">Pin chat</button><p id="chat-storage-note">Saved on this device</p>
+      </aside>
+      <section id="conversation-panel" class="conversation-panel" aria-labelledby="conversation-title" tabindex="-1" hidden>
+        <div class="conversation-head">
+          <h2 id="conversation-title">AI chat</h2>
+          <label for="chat-model" class="sr">Chat model</label>
+          <select id="chat-model" disabled><option>Connect to see models</option></select>
+          <button id="groq-open" type="button">GPT-OSS</button>
+          <button id="split-chat" type="button" aria-pressed="false">Show browser</button>
+        </div>
+        <div class="transcript">
+          <div id="chat-welcome"><h3>What would you like to work on?</h3><p>Ask a question, draft a plan, or build a small website.</p></div>
+          <ol id="chat-messages" aria-label="Messages" aria-live="polite"></ol>
+        </div>
+        <p id="chat-status" role="status">Open the private browser session to connect AI chat.</p>
+        <div class="chat-browser-tools"><label class="attachment-button">Attach text<input type="file" hidden id="chat-file" accept=".txt,.md,.csv,.json"></label><button type="button" id="chat-dictate">Mic</button><label><input id="browser-task" type="checkbox"> Run as browser task</label><button type="button" id="task-pause" hidden>Pause task</button></div>
+        <form id="chat-form">
+          <label class="sr" for="chat-input">Message Waypoint</label>
+          <textarea id="chat-input" rows="2" maxlength="4000" placeholder="Message Waypoint" disabled></textarea>
+          <button id="chat-send" class="primary" type="submit" disabled>Send</button>
+        </form>
+        <details id="chat-connections"><summary>Projects &amp; phone</summary>
+        <div class="folder-controls"><button type="button" id="project-folder">Connect project folder</button><span id="folder-status" role="status"></span></div>
+        <div class="folder-controls"><details><summary>Automatically run websites on this laptop</summary><p>On Windows with Node.js 22 or newer, extract the companion and run Connect-Waypoint.ps1. Choose the same folder you connect above. Leave it running. A generated website opens automatically at a private localhost address.</p><a href="/waypoint-companion.zip" download>Download Windows companion</a></details><a id="project-preview" target="_blank" rel="noopener noreferrer" hidden>Open local preview</a></div>
+        <details class="folder-controls"><summary>Phone approvals</summary><button type="button" id="pair-phone">Pair phone</button> <button type="button" id="forget-phone">Disconnect phone</button><p id="pair-status" role="status"></p><canvas id="pair-qr" aria-label="Scan with your phone camera to pair" hidden></canvas><input id="pair-link" aria-label="Private pairing link for your phone" readonly hidden></details>
+        </details>
+        <p class="chat-provider-note" id="provider-note">The selected provider receives your messages. Keep passwords and private data out of chat.</p>
+      </section>
+    <div class="workspace">
+      <section class="browser" id="browser-panel" tabindex="-1" aria-label="Browser">
+        <p class="browser-guide" id="browser-guide" hidden><strong>Live browser view</strong> <span id="browser-guide-text"></span> <button type="button" id="retry-bing" hidden>Try this search on Bing</button></p>
+        <div class="screen">
+          <section id="newtab-page" class="newtab-page" aria-label="New tab page" hidden>
+            <div class="newtab-heading"><span class="mark" aria-hidden="true">W</span><h2>Waypoint</h2></div>
+            <form id="newtab-form"><select id="search-engine" aria-label="Search engine"><option selected>Google</option><option>DuckDuckGo</option><option>Bing</option></select><label for="newtab-query" class="sr">Search or enter a website</label><input id="newtab-query" placeholder="Search or enter a website" autocomplete="off" required><button class="primary">Open</button></form>
+            <p id="search-help"></p><button type="button" id="newtab-ai">Ask Waypoint AI</button>
+            <div id="newtab-bookmarks" hidden><h3>Bookmarks</h3><div id="bookmark-sites"></div></div>
+            <div id="newtab-recent" hidden><h3>Recent sites</h3><div id="recent-sites"></div><button type="button" id="clear-recent">Clear recent sites</button></div>
+          </section>
+          <div id="welcome">
+            <span class="screen-mark" aria-hidden="true">W</span>
+            <h2 id="welcome-title">Open a private session</h2>
+            <p id="welcome-description">Connect to your cloud browser with your Waypoint access key.</p>
+            <form id="open-form"><label for="access">Waypoint access key</label><input id="access" type="password" aria-describedby="access-help" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="24"><p id="access-help">Use the private key set up with your Waypoint deployment.</p><button id="open" type="submit" class="primary">Open browser</button></form>
+          </div>
+          <img id="frame" alt="Interactive view of the private Chromium session" width="1140" height="760" draggable="false" hidden>
+          <p id="waiting-frame" hidden>Loading the browser view…</p>
+        </div>
+        <details id="page-text" class="page-text" hidden><summary>Read page text</summary><h3 id="page-title"></h3><ul id="page-rows"></ul></details>
+        <p class="public-note" id="public-note" hidden></p>
+        <div class="manual" id="manual-input" hidden>
+          <fieldset id="manual-controls">
+            <legend>Manual controls</legend>
+            <div class="key-row"><button type="button" id="phone-handoff">Continue on paired phone</button><button type="button" id="phone-return">End phone control</button></div>
+            <form id="pages-form"><label for="demo-page">Demo page</label><select id="demo-page"><option value="/">Overview</option><option value="/rules">Campaign rules</option><option value="/assets">Clipping assets</option><option value="/signin">Demo sign-in</option></select><button type="submit">Open page</button></form>
+            <div class="key-row"><button type="button" data-key="Tab">Next field</button><button type="button" data-key="Enter">Press Enter</button><button type="button" data-scroll="-380">Scroll up</button><button type="button" data-scroll="380">Scroll down</button></div>
+            <p>Select a field in the browser view or use Next field. Use sample data on the demo sign-in page.</p>
+            <form id="input-form"><label class="sr" for="manual-text">Text to send to the browser</label><input id="manual-text" type="password" placeholder="Private text input" autocomplete="off"><button type="submit">Send text</button></form>
+          </fieldset>
+        </div>
+      </section>
+      <aside hidden class="command" id="prompt-panel" tabindex="-1" aria-label="Browser tools">
+        <button id="close-tools" type="button" aria-label="Close browser tools">Close ×</button><div class="pane-head"><div><h2>Browser tools</h2><p>Run a sample campaign task or view recent browser actions.</p></div></div>
+        <div class="prompts">
+          <button type="button" data-prompt="Check campaign eligibility">Check eligibility</button>
+          <button type="button" data-prompt="Prepare a clipping brief">Prepare clipping brief</button>
+        </div>
+        <details id="clip-editor"><summary>Video editor</summary>
+          <form id="discover-form">
+            <label for="clip-topic">Find source videos</label>
+            <select id="clip-topic">
+              <option value="football">Football</option><option value="basketball">Basketball</option>
+              <option value="american">American football</option><option value="tennis">Tennis</option>
+              <option value="gaming">Gamers &amp; streamers</option><option value="motivation">Motivation</option>
+            </select>
+            <select id="clip-days" aria-label="Published within"><option value="7">Last 7 days</option><option value="1">Last 24 hours</option></select>
+            <button id="discover-submit">Find videos</button>
+            <p role="status" id="discover-status"></p>
+            <ol id="discover-results"></ol>
+          </form>
+          <form id="clip-form">
+            <label for="clip-video">Source MP4 (up to 32 MiB)</label><input id="clip-video" type="file" accept="video/mp4,.mp4" required>
+            <label for="clip-mode">Editing mode</label>
+            <select id="clip-mode"><option value="highlight">Auto highlight · 9:16</option><option value="trim">Manual trim</option></select>
+            <label for="clip-start" id="clip-start-label" hidden>Start time in seconds</label><input type="number" id="clip-start" min="0" step="0.1" value="0" required disabled hidden>
+            <label for="clip-duration">Duration in seconds</label><input type="number" id="clip-duration" min="1" max="120" step="0.1" value="15" required>
+            <p id="clip-help">Find the most motion in the first 10 minutes and create a vertical MP4 for review.</p>
+            <button class="primary" id="clip-export">Start clipping</button>
+            <button type="button" id="clip-stop" hidden>Stop</button>
+            <video id="clip-preview" controls playsinline hidden></video>
+            <p role="status" id="clip-status"></p><a id="clip-download" download="waypoint-clip.mp4" hidden>Download clip</a>
+          </form>
+        </details>
+        <form id="prompt-form">
+          <label for="model">Model</label><select id="model" disabled><option value="demo">Pilot fixture</option></select>
+          <label for="prompt">Command</label><textarea id="prompt" rows="3" maxlength="2000" placeholder="Check campaign eligibility…" disabled></textarea>
+          <div class="run-row"><button id="run" type="submit" class="primary" disabled>Run command</button><button id="pause" type="button" disabled>Pause</button><button id="cancel" type="button" disabled>Cancel</button></div>
+        </form>
+        <section class="history"><h3>Action history</h3><p id="empty">Browser actions will appear here.</p><ol id="history" aria-live="polite"></ol></section>
+      </aside>
+    </div>
+    </div>
+    </div>
+  </main>
+</body>
+</html>
+
+

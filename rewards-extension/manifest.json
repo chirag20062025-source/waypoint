@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Waypoint campaign helper",
+  "version": "1.0.0",
+  "description": "Submit source-approved links from your private Waypoint session to Content Rewards.",
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://contentrewards.com/c/campaigns/*"
+      ],
+      "js": [
+        "form.js"
+      ]
+    }
+  ]
+}
