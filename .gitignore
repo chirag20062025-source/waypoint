@@ -1,0 +1,27 @@
+node_modules/
+.railway/
+.env
+.env.*
+chromium-seccomp.json
+waypoint-*/
+*.sqlite*
+*.mp4
+*.key
+*.pem
+*.log
+studio-data/
+
+# Local runtime and OAuth material
+Waypoint-Local/
+private/
+profiles/
+Inbox/
+youtube-client.json
+client_secret*.json
+*.gguf
+*.env
+*.webm
+*.mov
+*.pfx
+*.p12
+*.token
